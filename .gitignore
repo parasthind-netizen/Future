@@ -1,0 +1,12 @@
+# Secrets and private data: never commit these.
+.env
+data/
+
+# Installed or generated on each machine.
+node_modules/
+local-ai/venv/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db

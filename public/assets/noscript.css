@@ -1,0 +1,2 @@
+/* Without JavaScript the site can't run: the loader steps aside for the message saying so. */
+#loader { display: none !important; }

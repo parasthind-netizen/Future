@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Vision {{YEAR}}</title>
+  <meta name="description" content="Share your nine biggest dreams for {{YEAR}} and turn them into a personalised AI vision board.">
+  <meta name="theme-color" content="{{THEME_COLOR}}">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  {{PRELOAD}}
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/theme.css" id="theme-css">
+  <noscript><link rel="stylesheet" href="/assets/noscript.css"></noscript>
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body{{BODY}}>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/">{{BRAND}}<span class="site">My Vision <span>{{YEAR}}</span></span></a>
+    <nav id="nav" aria-label="Main"></nav>
+  </header>
+  <div class="loader" id="loader" role="status">
+    <div class="loader-cards" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p>Getting everything ready…</p>
+    <div class="loader-bar" aria-hidden="true"><span></span></div>
+  </div>
+  <main id="main"><noscript>My Vision {{YEAR}} needs JavaScript. Please turn it on and reload the page.</noscript></main>
+  <footer class="site-footer">Small steps today. A beautiful year ahead.</footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="actions"><button class="btn quiet" value="no">Cancel</button><button class="btn danger" value="yes" id="confirm-yes"></button></div>
+    </form>
+  </dialog>
+  <dialog id="preview" class="preview" aria-labelledby="preview-title">
+    <form method="dialog" class="preview-bar"><p id="preview-title">Preview</p><button class="btn quiet">Close</button></form>
+    <iframe id="preview-frame" title="Email preview" src="about:blank"></iframe>
+  </dialog>
+</body>
+</html>
