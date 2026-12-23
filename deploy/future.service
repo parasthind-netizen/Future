@@ -1,0 +1,22 @@
+# The website as a service. Status: systemctl status future. Logs: journalctl -u future -f
+# Installed by deploy/setup.sh; deploy/deploy.sh restarts it.
+[Unit]
+Description=My Vision website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ec2-user
+WorkingDirectory=/home/ec2-user/future
+ExecStart=/usr/bin/node server/index.js
+Restart=always
+RestartSec=3
+# Port 80 without running as root, and nothing the site starts can gain more rights.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+Environment=XDG_CACHE_HOME=/home/ec2-user/future-data/cache
+
+[Install]
+WantedBy=multi-user.target
