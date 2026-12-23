@@ -41,14 +41,18 @@ main() {
   return 1
 }
 
-# Puts a commit in place, installs packages when package-lock.json changed, and restarts the site.
+# Puts a commit in place, installs packages when package-lock.json changed, updates the service
+# when deploy/future.service changed, and restarts the site.
 release() {
   git checkout --quiet --force "$1" || return 1
   local want
   want=$(sha256sum package-lock.json | cut -d' ' -f1)
   if [[ "$(cat node_modules/.lock-sha256 2>/dev/null)" != "$want" ]]; then
-    npm ci --omit=dev --no-audit --no-fund --loglevel=error || return 1
+    npm ci --omit=dev --no-audit --no-fund --no-update-notifier --loglevel=error || return 1
     echo "$want" >node_modules/.lock-sha256
+  fi
+  if ! cmp -s deploy/future.service /etc/systemd/system/future.service; then
+    sudo install -m 644 deploy/future.service /etc/systemd/system/future.service && sudo systemctl daemon-reload || return 1
   fi
   sudo systemctl restart future
 }

@@ -78,6 +78,24 @@ How the tests work:
   - `scene.js` draws the WebGL 3D sunset background.
 - `draw()` renders a page hidden, and `reveal()` shows it once every `<img>` in it has decoded and the fonts are in. A loader shows meanwhile, and after 15 s the page shows anyway. Nobody should see an empty picture frame, so don't add `loading="lazy"` to images on pages.
 
+## Deployment
+
+A push to `main` goes live within minutes, and a failing test blocks the deploy:
+
+1. `.github/workflows/deploy.yml` runs `npm test` on GitHub Actions.
+2. It then connects to the AWS server over SSH. The address is in the `DEPLOY_TARGET` secret, and the key may run only `deploy/deploy.sh`.
+3. That script checks out the commit and runs `npm ci --omit=dev` if the lock file changed.
+4. It re-installs `deploy/future.service` if that file changed, restarts the `future` systemd service, and rolls back if `/healthz` doesn't answer.
+
+On the server:
+
+- The code is in `~/future`, a git checkout that deploys overwrite with `checkout --force`.
+- Data is in `~/future-data`.
+- Settings are in `~/future/.env`, which exists only on the server. Changing them needs a restart.
+- Logs: `sudo journalctl -u future`.
+
+`deploy/setup.sh` prepares a fresh Amazon Linux 2023 server.
+
 ## Constraints and gotchas
 
 - **CSP:** `script-src 'self'` and `style-src 'self'` mean no inline scripts, no `<style>` blocks and no `style=` attributes. Setting styles from JS through the CSSOM (`el.style.x = …`) is allowed.

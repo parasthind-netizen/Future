@@ -106,6 +106,24 @@ Back up the data folder regularly. It holds `vision.db` (accounts, visions and t
 
 If you don't use the Dockerfile, install the Noto fonts on the server so names in Hindi, Arabic, Chinese and other scripts appear correctly on cards.
 
+## Automatic deployment
+
+Every push to `main` goes live by itself (`.github/workflows/deploy.yml`):
+
+1. GitHub Actions runs `npm test`. If a test fails, nothing is deployed.
+2. It connects to the server over SSH with a key the server allows to run `deploy/deploy.sh` and nothing else, and passes it the commit.
+3. On the server the script checks out that commit, installs packages when `package-lock.json` changed, updates the service when `deploy/future.service` changed, restarts the site and checks it answers. If the new version doesn't start, the site goes back to the previous one and the run shows as failed.
+
+Progress and results are on the repository's **Actions** tab, where a run can also be started by hand (**Run workflow**). The repository secrets `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` and `DEPLOY_TARGET` hold the deploy key, the server's host key and its address.
+
+The server runs Amazon Linux 2023 and was prepared once with `deploy/setup.sh`. The site runs as the systemd service `future`:
+
+- the code is in `~/future`, a git checkout that deploys overwrite, so don't edit files there;
+- the data is in `~/future-data`;
+- the settings are in `~/future/.env`, which stays on the server. After editing it, run `sudo systemctl restart future`.
+
+Logs: `sudo journalctl -u future -f`. The site runs in development mode over plain HTTP until it has a domain name with HTTPS and email is set up. Then set `NODE_ENV=production` and `BASE_URL=https://…` in `~/future/.env` (see "Put it online").
+
 ## Privacy and security
 
 - Sign-in uses a six-digit emailed code that expires after 10 minutes and allows five tries. There are no passwords to leak.
