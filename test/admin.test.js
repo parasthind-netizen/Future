@@ -107,6 +107,10 @@ test('templates: placeholders are checked, edits are used, previews are escaped,
   assert.match(html, /Hi &#60;b&#62;Asha&#60;\/b&#62; &#38; <a href="http:\/\/vision\.test\/visions" [^>]*>http:\/\/vision\.test\/visions<\/a>\./);
   assert.doesNotMatch(html, /<b>Asha/);
   assert.match(String((await boss.get('/api/admin/mail/preview?template=code')).body), /letter-spacing:8px[^>]*>482913</, 'the code is shown big');
+  assert.match(html, /My Vision 2027 · <a href="http:\/\/vision\.test" [^>]*>vision\.test<\/a>/, 'the footer names a domain');
+  const { footerLinkText } = await import('../server/email-templates.js');
+  assert.deepEqual(['http://34.205.41.6', 'http://localhost:3000', 'https://[::1]:8443', 'https://vision.example.com'].map(footerLinkText),
+    ['Open the website', 'Open the website', 'Open the website', 'vision.example.com'], 'but not a bare IP address');
   assert.equal((await boss.get('/api/admin/mail/preview?template=nope')).status, 404);
 
   // A test email uses the edited wording.

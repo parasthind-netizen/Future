@@ -121,6 +121,16 @@ function inline(text, accent) {
   }).join('');
 }
 
+/**
+ * The footer link's words: a domain name tells people where the link goes, but a bare IP address
+ * (or localhost) only looks odd in an email, so then the link just says what it is.
+ */
+export function footerLinkText(siteUrl) {
+  let host = '';
+  try { host = new URL(siteUrl).hostname; } catch { /* not a full address: shown as it is */ }
+  return /^[\d.]+$|^\[|^localhost$/i.test(host) ? 'Open the website' : String(siteUrl).replace(/^https?:\/\//, '');
+}
+
 /** Plain-text version, for mail apps that show no HTML. */
 export const renderText = (message, vars) => `${fill(message, vars)}\n\n${vars.site_name} · ${vars.site_url}`;
 
@@ -144,7 +154,7 @@ ${look.ornament ? `<p style="margin:0 0 10px;text-align:center;color:${look.acce
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:16px 0 24px;"><div style="border-top:1px solid ${look.accent};font-size:0;line-height:0;">&nbsp;</div></td></tr></table>
 ${paragraphs.join('\n')}
 </td></tr>
-<tr><td style="padding:18px 10px;text-align:center;font-family:${font};font-size:12px;color:${muted};">${esc(vars.site_name)} · <a href="${esc(vars.site_url)}" style="color:${muted};">${esc(String(vars.site_url).replace(/^https?:\/\//, ''))}</a></td></tr>
+<tr><td style="padding:18px 10px;text-align:center;font-family:${font};font-size:12px;color:${muted};">${esc(vars.site_name)} · <a href="${esc(vars.site_url)}" style="color:${muted};">${esc(footerLinkText(vars.site_url))}</a></td></tr>
 </table></td></tr></table>
 </body></html>`;
 }
