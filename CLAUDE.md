@@ -105,5 +105,9 @@ On the server:
 - **Production:** with `NODE_ENV=production`, the server refuses to start without an https `BASE_URL`, a picture provider, and working email.
 - **Year:** `VISION_YEAR` changes the year everywhere. Drafts are kept per year.
 - **Secrets:** `.env` (API keys) and `data/` (database, private images) are gitignored, and the GitHub repo is public.
+- **Email:**
+  - SMTP is set in the admin panel (Email & templates). Each site has its own database, so the local site and the server are set up separately.
+  - Port 587 needs "Use SSL/TLS from the start" off (STARTTLS); port 465 needs it on. Saving refuses the mismatch, and `explainMailError()` in `mail.js` puts common SMTP errors into plain words.
+  - Gmail and Google Workspace need an app password and send from the signed-in account.
 - **Pictures:** keep them simple: one clear subject, no clutter. The prompts in `images.js` enforce this.
 - **This file:** keep it up to date in the same change whenever the code changes.

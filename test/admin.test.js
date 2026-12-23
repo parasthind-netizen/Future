@@ -40,6 +40,12 @@ test('SMTP settings are checked and saved, the password is kept, then codes and 
   assert.equal((await boss.put('/api/admin/mail', { ...base, port: 70000 })).body.field, 'port');
   assert.equal((await boss.put('/api/admin/mail', { ...base, from: 'nope' })).body.field, 'from');
   assert.equal((await boss.put('/api/admin/mail', { ...base, perMinute: 0 })).body.field, 'perMinute');
+  assert.equal((await boss.put('/api/admin/mail', { ...base, port: 587, secure: true })).body.field, 'secure', '587 is STARTTLS');
+  assert.equal((await boss.put('/api/admin/mail', { ...base, port: 465, secure: false })).body.field, 'secure', '465 is TLS from the start');
+  const { explainMailError } = await import('../server/mail.js');
+  assert.match(explainMailError(new Error('24710000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number')), /port 587 with “Use SSL\/TLS from the start” off/);
+  assert.match(explainMailError(Object.assign(new Error('Invalid login: 535-5.7.8 Username and Password not accepted'), { code: 'EAUTH' })), /app password/);
+  assert.match(explainMailError(new Error('connect ECONNREFUSED 127.0.0.1:9')), /^The email service said: connect ECONNREFUSED/);
   assert.equal((await boss.put('/api/admin/mail', { ...base, enabled: false, host: '' })).status, 200, 'off needs no host');
 
   const saved = await boss.put('/api/admin/mail', { ...base, pass: 'secret' });

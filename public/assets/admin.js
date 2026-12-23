@@ -231,6 +231,11 @@ async function email({ current }) {
 
   /* SMTP */
   const smtp = $('#smtp');
+  // Each common port has one right SSL/TLS setting, so typing the port sets it.
+  smtp.elements.port.oninput = () => {
+    const port = Number(smtp.elements.port.value);
+    if (port === 465 || port === 587) smtp.elements.secure.checked = port === 465;
+  };
   smtp.onsubmit = (e) => {
     e.preventDefault();
     clearErrors(smtp);
@@ -241,7 +246,12 @@ async function email({ current }) {
       f.pass.value = '';
       f.pass.placeholder = saved.hasPassword ? '•••••••• (saved – leave blank to keep)' : '';
       state.me.setup && (state.me.setup.mail = saved.enabled && Boolean(saved.host));
-      toast(saved.enabled && saved.host ? 'Email settings saved. Send yourself a test to be sure.' : 'Email settings saved.');
+      // Gmail sends from the signed-in account unless the address is one of its "Send mail as" aliases.
+      const fromAddress = (saved.from.match(/<([^>]+)>/)?.[1] ?? saved.from).trim().toLowerCase();
+      const gmail = /(^|\.)(gmail|googlemail)\.com$/i.test(saved.host);
+      toast(gmail && saved.user && fromAddress !== saved.user.toLowerCase()
+        ? `Saved. Note: Gmail sends from ${saved.user} unless the “From” address is set up in Gmail as an alias.`
+        : saved.enabled && saved.host ? 'Email settings saved. Send yourself a test to be sure.' : 'Email settings saved.');
       refreshReminders();
     }, (err) => formError(smtp, err));
   };

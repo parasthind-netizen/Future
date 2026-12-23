@@ -113,12 +113,16 @@ admin.put('/mail', (req, res) => {
   if (enabled && !/^[^<>@\s]+@[^<>@\s]+$|^.+<[^<>@\s]+@[^<>@\s]+>$/.test(from)) {
     throw new UserError(400, 'Please enter the “From” address, like My Vision <hello@yourdomain.com>.', { field: 'from' });
   }
+  // The two common ports each need one setting; the wrong one fails with an unhelpful TLS error.
+  const secure = Boolean(b.secure);
+  if (port === 587 && secure) throw new UserError(400, 'Port 587 starts plain and then switches to a secure connection, so turn off “Use SSL/TLS from the start” (or use port 465).', { field: 'secure' });
+  if (port === 465 && !secure) throw new UserError(400, 'Port 465 is secure from the start, so turn on “Use SSL/TLS from the start” (or use port 587).', { field: 'secure' });
   const perMinute = Number(b.perMinute);
   if (!Number.isInteger(perMinute) || perMinute < 1 || perMinute > 120) throw new UserError(400, 'Please choose between 1 and 120 emails a minute.', { field: 'perMinute' });
   const given = typeof b.pass === 'string' ? b.pass : '';
   if (given.length > 500) throw new UserError(400, 'That password is too long.', { field: 'pass' });
   const pass = given || mailSettings().pass;
-  saveSetting('mail', { enabled, host, port, secure: Boolean(b.secure), user: text(b.user, 200), pass, from, perMinute });
+  saveSetting('mail', { enabled, host, port, secure, user: text(b.user, 200), pass, from, perMinute });
   res.json(mailJson());
 });
 

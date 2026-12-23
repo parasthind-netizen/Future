@@ -93,9 +93,21 @@ export async function sendTest(kind, to) {
     if (kind === 'check') await getTransport().verify();
     await deliver(to, composeEmail(kind, { ...sampleVars(to), email: to }));
   } catch (err) {
-    throw new UserError(502, `The email service said: ${String(err.message || err).slice(0, 300)}`);
+    throw new UserError(502, explainMailError(err));
   }
   return { seconds: Math.round((Date.now() - started) / 100) / 10 };
+}
+
+/** Plain words for the most common SMTP set-up mistakes; anything else is shown as the service said it. */
+export function explainMailError(err) {
+  const said = String(err?.message || err);
+  if (/wrong version number|tls_validate_record_header|ssl3_get_record/i.test(said)) {
+    return 'The SSL/TLS setting doesn’t match the port. Use port 587 with “Use SSL/TLS from the start” off, or port 465 with it on.';
+  }
+  if (err?.code === 'EAUTH' || /\b535\b|Username and Password not accepted|Invalid login|authentication failed/i.test(said)) {
+    return 'The email service didn’t accept the username or password. For Gmail and Google Workspace, use an app password (Google Account → Security → 2-Step Verification → App passwords), not the normal password.';
+  }
+  return `The email service said: ${said.slice(0, 300)}`;
 }
 
 /* ---------- Reminders, sent slowly to many people ---------- */
